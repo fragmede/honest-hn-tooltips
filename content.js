@@ -105,9 +105,17 @@
 
     for (const storyRow of storyRows) {
       console.log('[Honest HN] Processing storyRow:', storyRow.id);
+      console.log('[Honest HN] storyRow innerHTML:', storyRow.innerHTML.substring(0, 500));
 
       const titleLink = storyRow.querySelector('.titleline');
-      console.log('[Honest HN] titleLink:', !!titleLink, titleLink?.textContent?.substring(0, 50));
+      console.log('[Honest HN] titleLink (.titleline):', !!titleLink, titleLink?.textContent?.substring(0, 50));
+
+      // Try alternative selectors
+      const titleTd = storyRow.querySelector('td.title');
+      console.log('[Honest HN] td.title:', !!titleTd, titleTd?.innerHTML?.substring(0, 200));
+
+      const anyLink = storyRow.querySelector('a');
+      console.log('[Honest HN] first <a>:', !!anyLink, anyLink?.href, anyLink?.textContent?.substring(0, 50));
 
       if (!titleLink || titleLink.classList.contains('honest-hn-has-tooltip')) {
         console.log('[Honest HN] Skipping - no titleLink or already has tooltip');
