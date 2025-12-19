@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Honest HN Original Titles",
+  "version": "1.0",
+  "description": "Shows original Hacker News titles as tooltips on the Honest HN page",
+  "permissions": ["activeTab"],
+  "host_permissions": [
+    "https://news.ycombinator.com/*"
+  ],
+  "content_scripts": [{
+    "matches": ["https://dosaygo-studio.github.io/hn-front-page-2035/*"],
+    "js": ["content.js"],
+    "css": ["tooltip.css"]
+  }]
+}
