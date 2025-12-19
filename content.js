@@ -80,7 +80,7 @@
       if (!postId) continue;
 
       const originalTitle = await fetchOriginalTitle(postId);
-      if (originalTitle && originalTitle !== titleLink.textContent.trim()) {
+      if (originalTitle) {
         createTooltip(titleLink, originalTitle);
       }
     }
