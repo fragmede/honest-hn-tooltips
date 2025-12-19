@@ -9,6 +9,7 @@ Honest HN rewrites HN headlines to be more... honest. This extension lets you se
 ## Installation
 
 1. Clone or download this repository
+    A. Read the content.js and confirm me and Claude aren't hacking your shit
 2. Open Chrome and go to `chrome://extensions/`
 3. Enable "Developer mode" (top right toggle)
 4. Click "Load unpacked"
