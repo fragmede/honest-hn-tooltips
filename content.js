@@ -35,42 +35,46 @@
     }
   }
 
-  function extractPostId(link) {
-    console.log('[Honest HN] extractPostId called with href:', link.href);
-    const match = link.href.match(/item\?id=(\d+)/);
+  function extractPostIdFromVoteLink(storyRow) {
+    // Vote link has format: vote?id=46324543&how=up&goto=news
+    const voteLink = storyRow.querySelector('a[href*="vote?id="]');
+    console.log('[Honest HN] voteLink:', voteLink?.href);
+    if (!voteLink) return null;
+
+    const match = voteLink.href.match(/vote\?id=(\d+)/);
     const postId = match ? match[1] : null;
-    console.log('[Honest HN] Extracted postId:', postId);
+    console.log('[Honest HN] Extracted postId from vote link:', postId);
     return postId;
   }
 
-  function findCommentsLink(storyRow) {
-    console.log('[Honest HN] findCommentsLink called for row:', storyRow.id || storyRow.className);
+  function findTitleLink(storyRow) {
+    // There are multiple td.title cells - we want the one with the story link (not the rank)
+    const titleCells = storyRow.querySelectorAll('td.title');
+    console.log('[Honest HN] Found td.title cells:', titleCells.length);
 
-    const nextRow = storyRow.nextElementSibling;
-    console.log('[Honest HN] nextRow:', !!nextRow, nextRow?.className);
-    if (!nextRow) return null;
+    for (const cell of titleCells) {
+      // Skip the cell that just contains the rank
+      if (cell.querySelector('.rank')) {
+        console.log('[Honest HN] Skipping rank cell');
+        continue;
+      }
 
-    const subtextCell = nextRow.querySelector('.subtext');
-    console.log('[Honest HN] subtextCell:', !!subtextCell, subtextCell?.innerHTML?.substring(0, 100));
-    if (!subtextCell) return null;
-
-    const links = subtextCell.querySelectorAll('a[href*="item?id="]');
-    console.log('[Honest HN] Found links with item?id=:', links.length);
-
-    for (const link of links) {
-      console.log('[Honest HN] Checking link:', link.href, 'text:', link.textContent);
-      if (link.textContent.includes('comment') || link.textContent.includes('discuss')) {
-        console.log('[Honest HN] Found comments link:', link.href);
+      // Find the first <a> that's not a vote link or site link
+      const links = cell.querySelectorAll('a');
+      for (const link of links) {
+        // Skip vote links and "from" site links
+        if (link.href.includes('vote?') || link.href.includes('from?site=')) {
+          continue;
+        }
+        console.log('[Honest HN] Found title link:', link.href, link.textContent.substring(0, 50));
         return link;
       }
     }
-    const fallbackLink = links[links.length - 1] || null;
-    console.log('[Honest HN] Using fallback link:', fallbackLink?.href);
-    return fallbackLink;
+    return null;
   }
 
   function createTooltip(titleLink, originalTitle) {
-    console.log('[Honest HN] createTooltip called for:', titleLink.textContent, 'original:', originalTitle);
+    console.log('[Honest HN] createTooltip called for:', titleLink.textContent.substring(0, 30), 'original:', originalTitle);
 
     titleLink.classList.add('honest-hn-has-tooltip');
     titleLink.dataset.originalTitle = originalTitle;
@@ -100,33 +104,22 @@
     console.log('[Honest HN] Found storyRows:', storyRows.length);
 
     for (const storyRow of storyRows) {
-      console.log('[Honest HN] Processing storyRow:', storyRow.id);
-      console.log('[Honest HN] storyRow innerHTML:', storyRow.innerHTML.substring(0, 500));
+      console.log('[Honest HN] Processing storyRow');
 
-      const titleLink = storyRow.querySelector('.titleline');
-      console.log('[Honest HN] titleLink (.titleline):', !!titleLink, titleLink?.textContent?.substring(0, 50));
-
-      // Try alternative selectors
-      const titleTd = storyRow.querySelector('td.title');
-      console.log('[Honest HN] td.title:', !!titleTd, titleTd?.innerHTML?.substring(0, 200));
-
-      const anyLink = storyRow.querySelector('a');
-      console.log('[Honest HN] first <a>:', !!anyLink, anyLink?.href, anyLink?.textContent?.substring(0, 50));
-
-      if (!titleLink || titleLink.classList.contains('honest-hn-has-tooltip')) {
-        console.log('[Honest HN] Skipping - no titleLink or already has tooltip');
+      const titleLink = findTitleLink(storyRow);
+      if (!titleLink) {
+        console.log('[Honest HN] Skipping - no titleLink found');
         continue;
       }
 
-      const commentsLink = findCommentsLink(storyRow);
-      if (!commentsLink) {
-        console.log('[Honest HN] Skipping - no commentsLink found');
+      if (titleLink.classList.contains('honest-hn-has-tooltip')) {
+        console.log('[Honest HN] Skipping - already has tooltip');
         continue;
       }
 
-      const postId = extractPostId(commentsLink);
+      const postId = extractPostIdFromVoteLink(storyRow);
       if (!postId) {
-        console.log('[Honest HN] Skipping - no postId extracted');
+        console.log('[Honest HN] Skipping - no postId found');
         continue;
       }
 
