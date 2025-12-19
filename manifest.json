@@ -5,7 +5,7 @@
   "description": "Shows original Hacker News titles as tooltips on the Honest HN page",
   "permissions": ["activeTab"],
   "host_permissions": [
-    "https://news.ycombinator.com/*"
+    "https://hacker-news.firebaseio.com/*"
   ],
   "content_scripts": [{
     "matches": ["https://dosaygo-studio.github.io/hn-front-page-2035/*"],

@@ -12,7 +12,7 @@
     }
 
     try {
-      const url = `https://news.ycombinator.com/item?id=${postId}`;
+      const url = `https://hacker-news.firebaseio.com/v0/item/${postId}.json`;
       console.log('[Honest HN] Fetching:', url);
       const response = await fetch(url);
       console.log('[Honest HN] Fetch response status:', response.status, response.ok);
@@ -20,14 +20,10 @@
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const html = await response.text();
-      console.log('[Honest HN] Got HTML, length:', html.length);
+      const data = await response.json();
+      console.log('[Honest HN] Got API response:', data);
 
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const titleElement = doc.querySelector('.titleline');
-      console.log('[Honest HN] titleElement found:', !!titleElement, titleElement?.outerHTML?.substring(0, 200));
-
-      const originalTitle = titleElement?.firstChild?.textContent?.trim() || null;
+      const originalTitle = data?.title || null;
       console.log('[Honest HN] Extracted originalTitle:', originalTitle);
 
       titleCache.set(postId, originalTitle);
